@@ -79,19 +79,19 @@
 
     <header class="sticky top-0 z-40 bg-oatmeal/95 backdrop-blur-md border-b border-stone-200/80">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center py-2.5 sm:py-3">
+            <div class="flex justify-between items-center py-3 sm:py-4">
                 <div class="flex items-center cursor-pointer group" onclick="filterCategory('全部')">
-                    <div class="w-16 h-16 sm:w-[76px] sm:h-[76px] rounded-2xl bg-white border-2 border-terracotta/25 flex items-center justify-center mr-3.5 sm:mr-4 shadow-md overflow-hidden shrink-0 group-hover:scale-105 group-hover:border-terracotta/60 transition duration-300">
+                    <div class="w-32 h-32 sm:w-[168px] sm:h-[168px] rounded-3xl bg-white border-2 border-terracotta/30 flex items-center justify-center mr-4 sm:mr-6 shadow-md overflow-hidden shrink-0 group-hover:scale-105 group-hover:border-terracotta transition duration-300">
                         <img src="images/drifter-logo.png" 
-                             onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='images/uploads/drifter-logo.png';}else if(!this.dataset.f2){this.dataset.f2='1';this.src='/blog/images/uploads/drifter-logo.png';}else{this.parentElement.innerHTML='<i class=\'fa-solid fa-compass text-2xl text-terracotta\'></i>';}" 
+                             onerror="if(!this.dataset.f1){this.dataset.f1='1';this.src='images/uploads/drifter-logo.png';}else if(!this.dataset.f2){this.dataset.f2='1';this.src='/blog/images/uploads/drifter-logo.png';}else{this.parentElement.innerHTML='<i class=\'fa-solid fa-compass text-5xl text-terracotta\'></i>';}" 
                              alt="更年期少女的奇幻漂流 Logo" 
-                             class="w-full h-full object-contain p-0.5">
+                             class="w-full h-full object-cover scale-[1.32]">
                     </div>
                     <div>
-                        <h1 class="magazine-title text-xl sm:text-2xl font-bold tracking-tight text-charcoal group-hover:text-terracotta transition">
+                        <h1 class="magazine-title text-xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-charcoal group-hover:text-terracotta transition">
                             更年期少女的奇幻漂流
                         </h1>
-                        <p class="text-[11px] sm:text-xs text-stone-500 hidden sm:block mt-0.5">
+                        <p class="text-xs sm:text-sm text-stone-500 hidden sm:block mt-2">
                             有點不良但內心善良｜親子出遊・大人味聚餐・首飾穿搭・生活撇步
                         </p>
                     </div>
@@ -141,7 +141,7 @@
                     <div class="inline-flex items-center space-x-2 bg-white/80 px-3 py-1 rounded-full text-xs font-medium text-terracotta border border-terracotta/20">
                         <span>✨ 叛逆與溫柔並存的日常</span>
                     </div>
-                    <h2 class="magazine-title text-2xl sm:text-4xl font-bold text-charcoal leading-snug">
+                    <h2 class="magazine-title text-2xl sm:text-3xl lg:text-4xl font-bold text-charcoal leading-snug">
                         誰說進入更年期只能焦慮？<br>
                         <span class="text-terracotta">我要帶著少女心繼續漂流！</span>
                     </h2>
@@ -289,30 +289,53 @@
             return [];
         }
 
-        // 2. 載入所有文章（自動合併 GitHub posts/ 資料夾最新文章 + data/posts.json 早期存檔文章）
+        // 2. 載入所有文章（優先讀取免限流的 posts/index.json + 備援 GitHub API + data/posts.json）
         async function loadArticles() {
             let combined = [];
+            let loadedFromStatic = false;
 
-            // 嘗試讀取 posts/ 資料夾內所有獨立發佈的新文章
+            // 優先讀取靜態索引 posts/index.json（永遠不會撞到 GitHub API 限流）
             try {
-                const ghRes = await fetch('https://api.github.com/repos/abbybunnycat/blog/contents/posts');
-                if (ghRes.ok) {
-                    const files = await ghRes.json();
-                    if (Array.isArray(files)) {
-                        const jsonFiles = files.filter(f => f.name && f.name.endsWith('.json'));
-                        const postPromises = jsonFiles.map(async f => {
-                            try {
-                                const r = await fetch(`posts/${f.name}?t=${Date.now()}`);
-                                if (r.ok) return await r.json();
-                            } catch (e) {}
-                            return null;
-                        });
-                        const newPosts = (await Promise.all(postPromises)).filter(Boolean);
-                        combined = combined.concat(newPosts);
+                const idxRes = await fetch(`posts/index.json?t=${Date.now()}`);
+                if (idxRes.ok) {
+                    const idxPosts = await idxRes.json();
+                    if (Array.isArray(idxPosts)) {
+                        combined = combined.concat(idxPosts);
+                        loadedFromStatic = true;
+                        localStorage.setItem('cached_new_posts', JSON.stringify(idxPosts));
                     }
                 }
-            } catch (e) {
-                console.warn('讀取 posts 資料夾略過或無新檔:', e);
+            } catch (e) {}
+
+            // 若尚未建立 posts/index.json，則透過 GitHub API 讀取並快取備援
+            if (!loadedFromStatic) {
+                try {
+                    const ghRes = await fetch('https://api.github.com/repos/abbybunnycat/blog/contents/posts');
+                    if (ghRes.ok) {
+                        const files = await ghRes.json();
+                        if (Array.isArray(files)) {
+                            const jsonFiles = files.filter(f => f.name && f.name.endsWith('.json') && f.name !== 'index.json');
+                            const postPromises = jsonFiles.map(async f => {
+                                try {
+                                    const r = await fetch(`posts/${f.name}?t=${Date.now()}`);
+                                    if (r.ok) return await r.json();
+                                } catch (e) {}
+                                return null;
+                            });
+                            const newPosts = (await Promise.all(postPromises)).filter(Boolean);
+                            combined = combined.concat(newPosts);
+                            if (newPosts.length > 0) {
+                                localStorage.setItem('cached_new_posts', JSON.stringify(newPosts));
+                            }
+                        }
+                    } else {
+                        const backup = JSON.parse(localStorage.getItem('cached_new_posts') || '[]');
+                        combined = combined.concat(backup);
+                    }
+                } catch (e) {
+                    const backup = JSON.parse(localStorage.getItem('cached_new_posts') || '[]');
+                    combined = combined.concat(backup);
+                }
             }
 
             // 讀取早期存檔文章 data/posts.json
@@ -363,25 +386,38 @@
             return 'post_' + Math.abs(hash);
         }
 
-        // 4. 雲端點閱率讀取與累加（counterapi.dev 免費免註冊）
+        // 4. 永久不歸零雲端點閱率讀取與累加（abacus.jasoncameron.dev 終身保存、不重置）
         async function fetchArticleViews(article, elementId, increment = false) {
             const el = document.getElementById(elementId);
             if (!el) return;
             const key = getArticleViewKey(article);
+            const localCacheKey = 'perm_views_' + key;
+            let cachedViews = parseInt(localStorage.getItem(localCacheKey) || '0', 10);
+
             const endpoint = increment
-                ? `https://api.counterapi.dev/v1/abbybunnycat_blog/${key}/up`
-                : `https://api.counterapi.dev/v1/abbybunnycat_blog/${key}`;
+                ? `https://abacus.jasoncameron.dev/hit/abbybunnycat_blog/${key}`
+                : `https://abacus.jasoncameron.dev/get/abbybunnycat_blog/${key}`;
             try {
                 const res = await fetch(endpoint);
                 if (res.ok) {
                     const data = await res.json();
-                    const count = data.count || 0;
-                    el.innerHTML = `<i class="fa-regular fa-eye mr-1"></i>${count}`;
-                } else if (!increment) {
-                    el.innerHTML = `<i class="fa-regular fa-eye mr-1"></i>0`;
+                    const remoteCount = parseInt(data.value || '0', 10);
+                    const finalCount = Math.max(remoteCount, increment ? cachedViews + 1 : cachedViews);
+                    localStorage.setItem(localCacheKey, String(finalCount));
+                    el.innerHTML = `<i class="fa-regular fa-eye mr-1"></i>${finalCount}`;
+                } else {
+                    if (increment) {
+                        cachedViews += 1;
+                        localStorage.setItem(localCacheKey, String(cachedViews));
+                    }
+                    el.innerHTML = `<i class="fa-regular fa-eye mr-1"></i>${cachedViews}`;
                 }
             } catch (e) {
-                el.innerHTML = `<i class="fa-regular fa-eye mr-1"></i>--`;
+                if (increment) {
+                    cachedViews += 1;
+                    localStorage.setItem(localCacheKey, String(cachedViews));
+                }
+                el.innerHTML = `<i class="fa-regular fa-eye mr-1"></i>${cachedViews}`;
             }
         }
 
@@ -522,7 +558,6 @@
 
         function renderMarkdownWithVideos(rawText) {
             if (!rawText) return '';
-            // 支援純網址、Markdown 自動連結 [url](url) 或 <url> 單獨成行時自動轉為嵌入式播放器
             const processed = rawText.replace(/^[ \t]*(?:<p>)?[ \t]*(?:\[(https?:\/\/[^\]]+)\]\(\1\)|<(https?:\/\/[^>]+)>|(https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/)|youtu\.be\/)[^\s<)\]]+))[ \t]*(?:<\/p>)?[ \t]*$/gm, (match, u1, u2, u3) => {
                 const ytUrl = u1 || u2 || u3;
                 const embed = getYouTubeEmbedUrl(ytUrl);
@@ -538,7 +573,6 @@
             if (!article) return;
 
             currentOpenArticleIndex = index;
-            // 自動更新瀏覽器網址為專屬分享直達連結（不重新整理頁面）
             try {
                 const shareUrl = new URL(window.location.href);
                 shareUrl.searchParams.set('post', getArticleViewKey(article));
@@ -548,7 +582,6 @@
             document.getElementById('modal-category').innerText = article.category;
             const tagList = parseTags(article.tags);
 
-            // 獨立欄位 YouTube 影片
             let videoHtml = '';
             const embedUrl = getYouTubeEmbedUrl(article.youtube);
             if (embedUrl) {
@@ -564,7 +597,6 @@
                 `;
             }
 
-            // 文章底下的更多照片寫真集（相容 { image: "..." } 與純字串陣列）
             let galleryHtml = '';
             if (Array.isArray(article.gallery) && article.gallery.length > 0) {
                 const validImgs = article.gallery
@@ -631,7 +663,6 @@
                         ${tagList.map(tag => `<span class="text-xs bg-cream text-stone-600 px-3 py-1 rounded-full">#${tag}</span>`).join('')}
                     </div>
 
-                    <!-- 文末防洗版讀者回應留言板 -->
                     <div class="mt-8 pt-6 border-t border-stone-200">
                         <div class="bg-cream/80 rounded-3xl p-5 sm:p-6 border border-stone-200/80 space-y-4">
                             <div class="flex items-center justify-between">
@@ -671,7 +702,6 @@
             document.getElementById('article-modal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
 
-            // 點開文章時，雲端點閱數自動 +1 並同步更新首頁卡片數字
             fetchArticleViews(article, 'modal-article-views', true).then(() => {
                 const modalText = document.getElementById('modal-article-views')?.innerHTML;
                 const cardEl = document.getElementById(`card-views-${index}`);
@@ -681,7 +711,6 @@
             generateCaptcha();
             renderCommentsList(index);
 
-            // 自動偵測連續緊鄰的 2~3 張圖片並排顯示
             const contentArea = document.getElementById('article-content-area');
             if (contentArea) {
                 const children = Array.from(contentArea.children);
@@ -717,7 +746,6 @@
                     }
                 }
 
-                // 修正文章內文所有插圖路徑並綁定點擊放大燈箱
                 contentArea.querySelectorAll('img').forEach(img => {
                     const rawSrc = img.getAttribute('src');
                     if (rawSrc) {
@@ -733,7 +761,6 @@
             }
         }
 
-        // 8. 防洗版留言板邏輯
         function generateCaptcha() {
             const a = Math.floor(Math.random() * 8) + 1;
             const b = Math.floor(Math.random() * 8) + 1;
@@ -828,7 +855,6 @@
             document.getElementById('modal-body').innerHTML = '';
             document.body.style.overflow = 'auto';
             currentOpenArticleIndex = null;
-            // 關閉文章時把網址恢復成乾淨首頁
             try {
                 const cleanUrl = new URL(window.location.href);
                 cleanUrl.searchParams.delete('post');
@@ -836,7 +862,6 @@
             } catch (e) {}
         }
 
-        // 一鍵複製當前文章的專屬直達分享連結（相容所有手機與桌面瀏覽器）
         function copyCurrentArticleLink() {
             if (currentOpenArticleIndex === null || !articles[currentOpenArticleIndex]) return;
             const shareUrl = new URL(window.location.href);
@@ -894,7 +919,6 @@
             `}).join('');
         }
 
-        // 網頁載入完成立刻啟動讀取所有文章！
         window.addEventListener('DOMContentLoaded', loadArticles);
     </script>
 </body>
