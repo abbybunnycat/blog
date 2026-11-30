@@ -74,7 +74,7 @@
 <body class="antialiased selection:bg-terracotta selection:text-white">
 
     <div class="bg-charcoal text-oatmeal text-xs sm:text-sm py-2 px-4 text-center tracking-wider">
-        <span>🐾 今日心情指數：微不良但看到路邊小狗秒融化 ｜ 歡迎來到我的真實生活實驗室</span>
+        <span id="site-ticker">🐾 今日心情指數：微不良但看到路邊小狗秒融化 ｜ 歡迎來到我的真實生活實驗室</span>
     </div>
 
     <header class="sticky top-0 z-40 bg-oatmeal/95 backdrop-blur-md border-b border-stone-200/80">
@@ -112,24 +112,6 @@
                 <button onclick="filterCategory('全部')" data-cat="全部" class="cat-btn active px-4 py-1.5 rounded-full bg-terracotta text-white font-medium whitespace-nowrap transition">
                     全部漂流紀錄
                 </button>
-                <button onclick="filterCategory('聚餐')" data-cat="聚餐" class="cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition">
-                    🍽️ 聚餐不踩雷
-                </button>
-                <button onclick="filterCategory('出遊')" data-cat="出遊" class="cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition">
-                    🏕️ 放風出遊去
-                </button>
-                <button onclick="filterCategory('首飾')" data-cat="首飾" class="cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition">
-                    💍 我的首飾盒
-                </button>
-                <button onclick="filterCategory('穿搭')" data-cat="穿搭" class="cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition">
-                    👗 熟女微叛逆穿搭
-                </button>
-                <button onclick="filterCategory('造型')" data-cat="造型" class="cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition">
-                    💄 懶人精緻造型
-                </button>
-                <button onclick="filterCategory('生活小撇步')" data-cat="生活小撇步" class="cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition">
-                    💡 生活小撇步
-                </button>
             </nav>
         </div>
     </header>
@@ -139,19 +121,19 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                 <div class="lg:col-span-7 space-y-4">
                     <div class="inline-flex items-center space-x-2 bg-white/80 px-3 py-1 rounded-full text-xs font-medium text-terracotta border border-terracotta/20">
-                        <span>✨ 叛逆與溫柔並存的日常</span>
+                        <span id="hero-badge">✨ 叛逆與溫柔並存的日常</span>
                     </div>
                     <h2 class="magazine-title text-2xl sm:text-3xl lg:text-4xl font-bold text-charcoal leading-snug">
-                        誰說進入更年期只能焦慮？<br>
-                        <span class="text-terracotta">我要帶著少女心繼續漂流！</span>
+                        <span id="hero-title-1">誰說進入更年期只能焦慮？</span><br>
+                        <span id="hero-title-2" class="text-terracotta">我要帶著少女心繼續漂流！</span>
                     </h2>
-                    <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+                    <p id="hero-intro" class="text-stone-600 text-sm sm:text-base leading-relaxed">
                         哈囉！這裡是一個表面有點不良、說話不愛繞彎子，但內心極度善良、看到小動物就沒有抵抗力的熟女秘密基地。小孩大了，終於輪到自己好好享受生活！這裡不寫假掰的官方心得，只分享<strong>真實不踩雷的聚餐美食、說走就走的放風出遊，以及讓日常更省力的私房小撇步</strong>。
                     </p>
-                    <div class="pt-2 flex flex-wrap gap-3 text-xs text-stone-500">
-                        <span class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🐶 路邊毛孩觀察家</span>
-                        <span class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🥂 拒絕難吃餐廳</span>
-                        <span class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🧭 熟女放風隨手記</span>
+                    <div class="pt-2 flex flex-wrap gap-3 text-xs text-stone-500" id="hero-pills">
+                        <span id="hero-pill-1" class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🐶 路邊毛孩觀察家</span>
+                        <span id="hero-pill-2" class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🥂 拒絕難吃餐廳</span>
+                        <span id="hero-pill-3" class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🧭 熟女放風隨手記</span>
                     </div>
                 </div>
 
@@ -242,6 +224,81 @@
         let currentCategory = '全部';
         let currentCaptchaAnswer = 0;
         let currentOpenArticleIndex = null;
+
+        // 讀取後台設定的首頁看板與心情文字
+        async function loadSiteSettings() {
+            try {
+                const res = await fetch(`data/settings.json?t=${Date.now()}`);
+                if (!res.ok) return;
+                const s = await res.json();
+                if (s.ticker) document.getElementById('site-ticker').innerText = s.ticker;
+                if (s.badge) document.getElementById('hero-badge').innerText = s.badge;
+                if (s.titleLine1) document.getElementById('hero-title-1').innerText = s.titleLine1;
+                if (s.titleLine2) document.getElementById('hero-title-2').innerText = s.titleLine2;
+                if (s.intro) {
+                    const formattedIntro = s.intro
+                        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                        .replace(/\n/g, '<br>');
+                    document.getElementById('hero-intro').innerHTML = formattedIntro;
+                }
+                if (s.pill1 !== undefined) {
+                    const p1 = document.getElementById('hero-pill-1');
+                    p1.innerText = s.pill1;
+                    p1.style.display = s.pill1.trim() ? '' : 'none';
+                }
+                if (s.pill2 !== undefined) {
+                    const p2 = document.getElementById('hero-pill-2');
+                    p2.innerText = s.pill2;
+                    p2.style.display = s.pill2.trim() ? '' : 'none';
+                }
+                if (s.pill3 !== undefined) {
+                    const p3 = document.getElementById('hero-pill-3');
+                    p3.innerText = s.pill3;
+                    p3.style.display = s.pill3.trim() ? '' : 'none';
+                }
+            } catch (e) {}
+        }
+
+        const CATEGORY_LABELS = {
+            '聚餐': '🍽️ 聚餐不踩雷',
+            '出遊': '🏕️ 放風出遊去',
+            '首飾': '💍 我的首飾盒',
+            '穿搭': '👗 熟女微叛逆穿搭',
+            '造型': '💄 懶人精緻造型',
+            '生活小撇步': '💡 生活小撇步'
+        };
+
+        // 動態渲染分類導覽列：只顯示目前確實有文章的分類
+        function renderCategoryNav() {
+            const nav = document.getElementById('category-nav');
+            if (!nav) return;
+
+            const existingCats = new Set(articles.map(a => (a.category || '').trim()).filter(Boolean));
+            const orderedCats = Object.keys(CATEGORY_LABELS).filter(cat => existingCats.has(cat));
+            existingCats.forEach(cat => {
+                if (!orderedCats.includes(cat)) orderedCats.push(cat);
+            });
+
+            const allActive = currentCategory === '全部';
+            let html = `
+                <button onclick="filterCategory('全部')" data-cat="全部" class="cat-btn ${allActive ? 'active px-4 py-1.5 rounded-full bg-terracotta text-white font-medium whitespace-nowrap transition' : 'px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition'}">
+                    全部漂流紀錄
+                </button>
+            `;
+
+            orderedCats.forEach(cat => {
+                const isActive = currentCategory === cat;
+                const label = CATEGORY_LABELS[cat] || cat;
+                html += `
+                    <button onclick="filterCategory('${cat.replace(/'/g, "\\'")}')" data-cat="${cat}" class="cat-btn ${isActive ? 'active px-4 py-1.5 rounded-full bg-terracotta text-white font-medium whitespace-nowrap transition' : 'px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition'}">
+                        ${label}
+                    </button>
+                `;
+            });
+
+            nav.innerHTML = html;
+        }
 
         // 1. 萬能圖片路徑對齊器
         function fixImgUrl(url) {
@@ -373,6 +430,7 @@
             });
 
             articles = combined;
+            renderCategoryNav();
             renderDynamicTags();
             renderFeatured();
             renderArticles();
@@ -524,13 +582,7 @@
         function filterCategory(cat) {
             currentCategory = cat;
             document.getElementById('current-category-title').innerText = cat === '全部' ? '最新漂流紀錄' : `${cat} 精選紀錄`;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                if (btn.dataset.cat === cat) {
-                    btn.className = 'cat-btn active px-4 py-1.5 rounded-full bg-terracotta text-white font-medium whitespace-nowrap transition';
-                } else {
-                    btn.className = 'cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition';
-                }
-            });
+            renderCategoryNav();
             renderArticles();
         }
 
@@ -929,7 +981,10 @@
             `}).join('');
         }
 
-        window.addEventListener('DOMContentLoaded', loadArticles);
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSiteSettings();
+            loadArticles();
+        });
     </script>
 </body>
 </html>
