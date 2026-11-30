@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>更年期少女的奇幻漂流｜有點不良但內心善良的生活誌</title>
-    <meta name="description" content="有點不良但內心善良的熟女生活誌！紀錄親子出遊、大人味聚餐不踩雷、首飾收藏圖鑑、顯瘦穿搭與生活小撇步。">
+    <meta name="description" content="有點不良但內心善良的熟女生活誌！紀錄大實話聚餐不踩雷、說走就走的出遊散心、毛孩日常與生活小撇步。">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,7 +92,7 @@
                             更年期少女的奇幻漂流
                         </h1>
                         <p class="text-xs sm:text-sm text-stone-500 hidden sm:block mt-2">
-                            有點不良但內心善良｜親子出遊・大人味聚餐・首飾穿搭・生活撇步
+                            有點不良但內心善良｜大人味聚餐・放風出遊・毛孩觀察・生活撇步
                         </p>
                     </div>
                 </div>
@@ -116,7 +116,7 @@
                     🍽️ 聚餐不踩雷
                 </button>
                 <button onclick="filterCategory('出遊')" data-cat="出遊" class="cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition">
-                    🏕️ 親子＆放風出遊
+                    🏕️ 放風出遊去
                 </button>
                 <button onclick="filterCategory('首飾')" data-cat="首飾" class="cat-btn px-4 py-1.5 rounded-full bg-cream text-stone-700 hover:bg-stone-200 font-medium whitespace-nowrap transition">
                     💍 我的首飾盒
@@ -146,12 +146,12 @@
                         <span class="text-terracotta">我要帶著少女心繼續漂流！</span>
                     </h2>
                     <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
-                        哈囉！這裡是一個表面有點不良、說話不愛繞彎子，但內心極度善良、看到小動物就沒有抵抗力的熟女秘密基地。這裡不寫假掰的完美育兒經，只分享<strong>帶小孩也能優雅吃的美食、不踩雷出遊、買了不後悔的首飾穿搭，以及讓生活更省力的私房小撇步</strong>。
+                        哈囉！這裡是一個表面有點不良、說話不愛繞彎子，但內心極度善良、看到小動物就沒有抵抗力的熟女秘密基地。小孩大了，終於輪到自己好好享受生活！這裡不寫假掰的官方心得，只分享<strong>真實不踩雷的聚餐美食、說走就走的放風出遊，以及讓日常更省力的私房小撇步</strong>。
                     </p>
                     <div class="pt-2 flex flex-wrap gap-3 text-xs text-stone-500">
                         <span class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🐶 路邊毛孩觀察家</span>
                         <span class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🥂 拒絕難吃餐廳</span>
-                        <span class="bg-white px-3 py-1.5 rounded-lg shadow-xs">✨ 飾品控＆實用主義</span>
+                        <span class="bg-white px-3 py-1.5 rounded-lg shadow-xs">🧭 熟女放風隨手記</span>
                     </div>
                 </div>
 
@@ -170,13 +170,7 @@
                     載入中...
                 </p>
             </div>
-            <div class="flex items-center space-x-2 text-xs text-stone-500">
-                <span>熱門標籤：</span>
-                <button onclick="searchByTag('GOMAJI')" class="hover:text-terracotta underline">#GOMAJI</button>
-                <button onclick="searchByTag('CP值')" class="hover:text-terracotta underline">#CP值</button>
-                <button onclick="searchByTag('店狗')" class="hover:text-terracotta underline">#店狗出沒</button>
-                <button onclick="searchByTag('抗過敏')" class="hover:text-terracotta underline">#抗過敏飾品</button>
-            </div>
+            <div id="dynamic-tags-bar" class="flex flex-wrap items-center gap-2 text-xs text-stone-500"></div>
         </div>
 
         <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
@@ -232,7 +226,7 @@
         <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-2xl p-6">
             <div class="flex items-center border-b border-stone-200 pb-3">
                 <i class="fa-solid fa-magnifying-glass text-stone-400 mr-3"></i>
-                <input type="text" id="search-input" onkeyup="handleSearch(this.value)" placeholder="搜尋餐廳、飾品、小動物、或生活小撇步..." class="w-full text-base focus:outline-none">
+                <input type="text" id="search-input" onkeyup="handleSearch(this.value)" placeholder="搜尋餐廳、出遊、小動物、或生活小撇步..." class="w-full text-base focus:outline-none">
                 <button onclick="toggleSearchModal()" class="text-stone-400 hover:text-charcoal ml-2">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
@@ -249,7 +243,7 @@
         let currentCaptchaAnswer = 0;
         let currentOpenArticleIndex = null;
 
-        // 1. 萬能圖片路徑對齊器：確保在 GitHub Pages 子路徑 (/blog/) 下 100% 正確指向 images/uploads/...
+        // 1. 萬能圖片路徑對齊器
         function fixImgUrl(url) {
             if (!url) return '';
             if (typeof url === 'object' && url.image) url = url.image;
@@ -264,7 +258,6 @@
             return clean;
         }
 
-        // 圖片載入失敗時的智慧救援與路徑重試
         function handleBrokenImg(imgEl, fallbackUrl) {
             if (imgEl.dataset.retried) {
                 imgEl.src = fallbackUrl;
@@ -284,17 +277,42 @@
             if (!tagsData) return [];
             if (Array.isArray(tagsData)) return tagsData;
             if (typeof tagsData === 'string') {
-                return tagsData.split(/[,，]/).map(t => t.trim()).filter(t => t !== '');
+                return tagsData.split(/[,，]/).map(t => t.trim().replace(/^#/, '')).filter(t => t !== '');
             }
             return [];
         }
 
-        // 2. 載入所有文章（優先讀取免限流的 posts/index.json + 備援 GitHub API + data/posts.json）
+        // 自動從現有文章萃取熱門標籤，有新增文章時會自動跳出新標籤
+        function renderDynamicTags() {
+            const bar = document.getElementById('dynamic-tags-bar');
+            if (!bar) return;
+
+            const tagCounts = {};
+            articles.forEach(art => {
+                parseTags(art.tags).forEach(tag => {
+                    tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+                });
+            });
+
+            const sortedTags = Object.keys(tagCounts)
+                .sort((a, b) => tagCounts[b] - tagCounts[a])
+                .slice(0, 6);
+
+            if (sortedTags.length === 0) {
+                bar.innerHTML = '';
+                return;
+            }
+
+            bar.innerHTML = `<span>文章標籤：</span>` + sortedTags.map(tag => `
+                <button onclick="searchByTag('${tag.replace(/'/g, "\\'")}')" class="hover:text-terracotta underline transition">#${tag}</button>
+            `).join('');
+        }
+
+        // 2. 載入所有文章
         async function loadArticles() {
             let combined = [];
             let loadedFromStatic = false;
 
-            // 優先讀取靜態索引 posts/index.json（永遠不會撞到 GitHub API 限流）
             try {
                 const idxRes = await fetch(`posts/index.json?t=${Date.now()}`);
                 if (idxRes.ok) {
@@ -307,7 +325,6 @@
                 }
             } catch (e) {}
 
-            // 若尚未建立 posts/index.json，則透過 GitHub API 讀取並快取備援
             if (!loadedFromStatic) {
                 try {
                     const ghRes = await fetch('https://api.github.com/repos/abbybunnycat/blog/contents/posts');
@@ -338,7 +355,6 @@
                 }
             }
 
-            // 讀取早期存檔文章 data/posts.json
             try {
                 const legacyRes = await fetch(`data/posts.json?t=${Date.now()}`);
                 if (legacyRes.ok) {
@@ -350,7 +366,6 @@
                 console.error('讀取 data/posts.json 失敗:', e);
             }
 
-            // 依發佈日期由新到舊自動排序（同日期時新建立的排最前面）
             combined.sort((a, b) => {
                 const da = new Date(a.date || '2000-01-01').getTime();
                 const db = new Date(b.date || '2000-01-01').getTime();
@@ -358,10 +373,10 @@
             });
 
             articles = combined;
+            renderDynamicTags();
             renderFeatured();
             renderArticles();
 
-            // 若網址帶有 ?post=參數（例如從 Threads / LINE 分享點進來），自動直接開啟該篇文章！
             const urlParams = new URLSearchParams(window.location.search);
             const postParam = urlParams.get('post');
             if (postParam !== null) {
@@ -375,7 +390,6 @@
             }
         }
 
-        // 3. 產生每篇文章專屬的唯一識別鍵（用於點閱數與分享連結）
         function getArticleViewKey(article) {
             const raw = (article.date || '') + '_' + (article.title || '');
             let hash = 0;
@@ -386,7 +400,6 @@
             return 'post_' + Math.abs(hash);
         }
 
-        // 4. 永久不歸零雲端點閱率讀取與累加（abacus.jasoncameron.dev 終身保存、不重置）
         async function fetchArticleViews(article, elementId, increment = false) {
             const el = document.getElementById(elementId);
             if (!el) return;
@@ -421,7 +434,6 @@
             }
         }
 
-        // 5. 渲染首頁精選推薦卡片（最新第一篇）與所有文章列表
         function renderFeatured() {
             const container = document.getElementById('featured-container');
             if (!container || articles.length === 0) return;
@@ -548,7 +560,6 @@
             handleSearch(tag);
         }
 
-        // 6. YouTube 網址轉換與段落自動嵌入
         function getYouTubeEmbedUrl(url) {
             if (!url) return null;
             const regExp = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
@@ -567,7 +578,6 @@
             return typeof marked !== 'undefined' ? marked.parse(processed) : processed.replace(/\n/g, '<br>');
         }
 
-        // 7. 開啟完整文章彈窗（含更多照片寫真、並排圖片、影片與留言板）
         function openArticleModal(index) {
             const article = articles[index];
             if (!article) return;
@@ -683,7 +693,7 @@
                                         <input type="number" id="comment-captcha" placeholder="輸入答案" class="w-full text-sm focus:outline-none">
                                     </div>
                                 </div>
-                                <textarea id="comment-text" rows="3" maxlength="300" placeholder="想跟少女說什麼？（歡迎交流美食名單、育兒真心話或可愛小動物情報，上限 300 字）" class="w-full bg-white text-sm p-3.5 rounded-xl border border-stone-200 focus:outline-none focus:border-terracotta"></textarea>
+                                <textarea id="comment-text" rows="3" maxlength="300" placeholder="想跟少女說什麼？（歡迎交流美食名單、出遊路線或可愛小動物情報，上限 300 字）" class="w-full bg-white text-sm p-3.5 rounded-xl border border-stone-200 focus:outline-none focus:border-terracotta"></textarea>
                                 <div class="flex items-center justify-between">
                                     <span class="text-[11px] text-stone-400">每次留言間隔 60 秒・拒絕廣告灌水</span>
                                     <button onclick="submitComment(${index})" class="bg-charcoal hover:bg-terracotta text-white text-xs sm:text-sm font-medium px-5 py-2.5 rounded-full shadow-xs transition">
