@@ -58,9 +58,9 @@ collections:
     slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
     sortable_fields: ["date", "title", "category"]
     view_filters:
-      - label: "🍽️ 聚餐不踩雷"
+      - label: "🍽️ 美食不踩雷"
         field: "category"
-        pattern: "聚餐"
+        pattern: "美食"
       - label: "🏕️ 放風出遊去"
         field: "category"
         pattern: "出遊"
@@ -79,8 +79,8 @@ collections:
       - label: "文章分類"
         name: "category"
         widget: "select"
-        options: ["聚餐", "出遊", "首飾", "穿搭", "造型", "生活小撇步"]
-        default: "聚餐"
+        options: ["美食", "出遊", "首飾", "穿搭", "造型", "生活小撇步"]
+        default: "美食"
       - label: "發佈日期（YYYY-MM-DD）"
         name: "date"
         widget: "string"
